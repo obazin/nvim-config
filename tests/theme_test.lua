@@ -60,3 +60,19 @@ actions.select_default(prompt)
 T.eq(selected, vim.g.colors_name)
 T.eq({ selected }, vim.fn.readfile(state))
 lualine.setup = setup
+for _, name in ipairs { 'mocha-night', 'antarctic-night' } do
+  local night = require('custom.' .. name).palette
+  assert(vim.tbl_contains(vim.fn.getcompletion('', 'color'), name))
+  vim.cmd.colorscheme(name)
+  T.eq(name, vim.g.colors_name)
+  T.eq('dark', vim.o.background)
+  local normal = vim.api.nvim_get_hl(0, { name = 'Normal' })
+  T.eq(tonumber(night.base:sub(2), 16), normal.bg)
+  T.eq(tonumber(night.text:sub(2), 16), normal.fg)
+  vim.cmd.colorscheme 'catppuccin-mocha'
+  T.eq(0x1a1a28, vim.api.nvim_get_hl(0, { name = 'Normal' }).bg)
+  local status_theme = require('lualine.themes.' .. name)
+  T.eq(night.blue, status_theme.normal.a.bg)
+  T.eq(night.mantle, status_theme.normal.c.bg)
+  T.eq(0x1a1a28, vim.api.nvim_get_hl(0, { name = 'Normal' }).bg)
+end

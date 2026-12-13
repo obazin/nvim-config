@@ -3,17 +3,42 @@ return {
   dependencies = { 'nvim-tree/nvim-web-devicons' },
   config = function()
     -- Catppuccin Mocha palette
+    local catppuccin_mocha = {
+      blue = '#89b4fa',
+      green = '#a6e3a1',
+      mauve = '#cba6f7',
+      yellow = '#f9e2af',
+      red = '#f38ba8',
+      peach = '#fab387',
+      teal = '#94e2d5',
+      overlay0 = '#6c7086',
+    }
+
+    -- The recoloured Catppuccin themes bring their own palettes; every other theme uses Catppuccin Mocha's.
+    local recoloured_themes = {
+      ['mocha-night'] = 'custom.mocha-night',
+      ['antarctic-night'] = 'custom.antarctic-night',
+    }
+
+    local function palette()
+      local module = recoloured_themes[vim.g.colors_name]
+      if module then
+        return require(module).palette
+      end
+      return catppuccin_mocha
+    end
+
     local mode_colors = {
-      n = '#89b4fa', -- blue    — Normal
-      i = '#a6e3a1', -- green   — Insert
-      v = '#cba6f7', -- mauve   — Visual
-      V = '#cba6f7',
-      ['\22'] = '#cba6f7', -- Ctrl-V
-      c = '#f9e2af', -- yellow  — Command
-      R = '#f38ba8', -- red     — Replace
-      s = '#fab387', -- peach   — Select
-      S = '#fab387',
-      t = '#94e2d5', -- teal    — Terminal
+      n = 'blue', -- Normal
+      i = 'green', -- Insert
+      v = 'mauve', -- Visual
+      V = 'mauve',
+      ['\22'] = 'mauve', -- Ctrl-V
+      c = 'yellow', -- Command
+      R = 'red', -- Replace
+      s = 'peach', -- Select
+      S = 'peach',
+      t = 'teal', -- Terminal
     }
 
     local function mode_circle()
@@ -22,7 +47,11 @@ return {
 
     local function mode_color()
       local m = vim.fn.mode()
-      return { fg = mode_colors[m] or '#7aa2f7', bg = 'NONE' }
+      return { fg = palette()[mode_colors[m]] or '#7aa2f7', bg = 'NONE' }
+    end
+
+    local function inactive_color()
+      return { fg = palette().overlay0 }
     end
 
     require('lualine').setup {
@@ -42,9 +71,9 @@ return {
       },
       inactive_sections = {
         lualine_a = {},
-        lualine_b = { { 'filename', path = 0, color = { fg = '#6c7086' } } },
+        lualine_b = { { 'filename', path = 0, color = inactive_color } },
         lualine_c = {},
-        lualine_x = { { 'filetype', icon_only = true, color = { fg = '#6c7086' }, padding = { left = 1, right = 2 } } },
+        lualine_x = { { 'filetype', icon_only = true, color = inactive_color, padding = { left = 1, right = 2 } } },
         lualine_y = {},
         lualine_z = {},
       },
