@@ -1,19 +1,23 @@
 -- =============================================================================
--- Recoloured Catppuccin — Catppuccin Mocha's highlight groups with another palette
+-- Recoloured Catppuccin — Catppuccin's highlight groups with another palette
 -- =============================================================================
 
 local recoloured_catppuccin = {}
 
+-- Every palette made with `new`, by colour scheme name, for lualine's colours.
+recoloured_catppuccin.palettes = {}
+
 -- Catppuccin builds highlight groups and its lualine theme from its options.
--- The Mocha overrides are swapped for the palette only while a builder runs,
--- so catppuccin-mocha and its compiled cache stay untouched.
-local function with_palette(palette, builder)
+-- The flavour's overrides are swapped for the palette only while a builder
+-- runs, so Catppuccin's own schemes and their compiled cache stay untouched.
+-- Dark palettes stand in for Mocha, light ones for Latte.
+local function with_palette(palette, flavour, builder)
   local catppuccin = require 'catppuccin'
   local options = catppuccin.options
-  local overrides, flavour = options.color_overrides.mocha, catppuccin.flavour
-  options.color_overrides.mocha, catppuccin.flavour = palette, 'mocha'
-  local succeeded, result = pcall(builder, 'mocha')
-  options.color_overrides.mocha, catppuccin.flavour = overrides, flavour
+  local overrides, active_flavour = options.color_overrides[flavour], catppuccin.flavour
+  options.color_overrides[flavour], catppuccin.flavour = palette, flavour
+  local succeeded, result = pcall(builder, flavour)
+  options.color_overrides[flavour], catppuccin.flavour = overrides, active_flavour
   if not succeeded then
     error(result, 0)
   end
@@ -21,13 +25,14 @@ local function with_palette(palette, builder)
 end
 
 -- Mirrors catppuccin.lib.compiler, applying the groups directly.
-local function load(name, palette)
-  local theme, options = with_palette(palette, require('catppuccin.lib.mapper').apply)
+local function load(name, palette, background)
+  local flavour = background == 'light' and 'latte' or 'mocha'
+  local theme, options = with_palette(palette, flavour, require('catppuccin.lib.mapper').apply)
   vim.o.termguicolors = true
   if vim.g.colors_name then
     vim.cmd 'highlight clear'
   end
-  vim.o.background = 'dark'
+  vim.o.background = background
   vim.g.colors_name = name
 
   if options.term_colors == true then
@@ -58,14 +63,18 @@ end
 
 -- A colour scheme named `name`: `load()` applies it, `lualine_theme()` returns
 -- Catppuccin's lualine theme in its colours, for lualine's `auto` theme.
-function recoloured_catppuccin.new(name, palette)
+-- `options.background` is 'dark' (the default) or 'light'.
+function recoloured_catppuccin.new(name, palette, options)
+  local background = options and options.background or 'dark'
+  local flavour = background == 'light' and 'latte' or 'mocha'
+  recoloured_catppuccin.palettes[name] = palette
   return {
     palette = palette,
     load = function()
-      load(name, palette)
+      load(name, palette, background)
     end,
     lualine_theme = function()
-      return (with_palette(palette, require 'catppuccin.utils.lualine'))
+      return (with_palette(palette, flavour, require 'catppuccin.utils.lualine'))
     end,
   }
 end

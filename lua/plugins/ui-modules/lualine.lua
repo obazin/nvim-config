@@ -14,18 +14,10 @@ return {
       overlay0 = '#6c7086',
     }
 
-    -- The recoloured Catppuccin themes bring their own palettes; every other theme uses Catppuccin Mocha's.
-    local recoloured_themes = {
-      ['mocha-night'] = 'custom.mocha-night',
-      ['antarctic-night'] = 'custom.antarctic-night',
-    }
-
+    -- The recoloured Catppuccin themes (custom.recoloured-catppuccin) bring their own palettes; every other theme
+    -- uses Catppuccin Mocha's.
     local function palette()
-      local module = recoloured_themes[vim.g.colors_name]
-      if module then
-        return require(module).palette
-      end
-      return catppuccin_mocha
+      return require('custom.recoloured-catppuccin').palettes[vim.g.colors_name] or catppuccin_mocha
     end
 
     local mode_colors = {
