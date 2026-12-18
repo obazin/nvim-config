@@ -54,6 +54,24 @@ for _, argument in ipairs { 'project', directory .. '/project' } do
   T.eq(directory .. '/project/', fresh.yazi)
   assert(fresh.ft ~= 'dashboard')
 end
+-- A workspace reached through a symlink matches its recent files whichever
+-- path they were opened by, and lists each file once.
+assert(vim.uv.fs_symlink(directory .. '/project', directory .. '/link'))
+for _, oldfiles in ipairs {
+  { directory .. '/link/recent.txt' },
+  { directory .. '/project/recent.txt' },
+  { directory .. '/link/recent.txt', directory .. '/project/recent.txt' },
+} do
+  for _, argument in ipairs { 'link', directory .. '/link', 'project' } do
+    local linked = launch({ argument }, nil, oldfiles)
+    T.eq('dashboard', linked.ft)
+    T.eq(vim.NIL, linked.yazi)
+    local listed = vim.tbl_filter(function(line)
+      return line:find('recent.txt', 1, true) ~= nil
+    end, linked.lines)
+    T.eq(1, #listed)
+  end
+end
 local piped = launch({ '-' }, 'piped content\n')
 T.eq({ 'piped content' }, piped.lines)
 assert(piped.ft ~= 'dashboard')
