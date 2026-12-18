@@ -53,3 +53,26 @@ for open, fill in pairs(lists) do
   T.eq({ 2, 6 }, vim.api.nvim_win_get_cursor(0))
   vim.cmd 'cclose | lclose'
 end
+
+-- Pasting over a selection replaces it in place and keeps the register.
+local function paste(lines, cursor, keys)
+  vim.api.nvim_buf_set_lines(0, 0, -1, false, lines)
+  vim.api.nvim_win_set_cursor(0, cursor)
+  vim.fn.setreg('"', 'BAZ', 'v')
+  vim.api.nvim_feedkeys(keys, 'xt', false)
+  T.eq('BAZ', vim.fn.getreg '"')
+  return vim.api.nvim_buf_get_lines(0, 0, -1, false)
+end
+T.eq({ 'foo BAZ' }, paste({ 'foo bar' }, { 1, 4 }, 'viwp'))
+T.eq({ 'BAZ bar' }, paste({ 'foo bar' }, { 1, 0 }, 'viwp'))
+T.eq({ 'foo BAZ', 'next BAZ' }, paste({ 'foo bar', 'next word' }, { 1, 4 }, 'viwpjwviwp'))
+vim.fn.setreg('"', 'BAZ', 'V')
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'first', 'last' })
+vim.api.nvim_win_set_cursor(0, { 2, 0 })
+vim.api.nvim_feedkeys('Vp', 'xt', false)
+T.eq({ 'first', 'BAZ' }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+-- Select mode types over the selection instead of pasting.
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'foo bar' })
+vim.api.nvim_win_set_cursor(0, { 1, 4 })
+vim.api.nvim_feedkeys('viw' .. vim.keycode '<C-g>' .. 'pop' .. vim.keycode '<Esc>', 'xt', false)
+T.eq({ 'foo pop' }, vim.api.nvim_buf_get_lines(0, 0, -1, false))

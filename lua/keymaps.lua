@@ -54,9 +54,10 @@ vim.keymap.set('n', '<leader>ww', '<cmd>update<CR>', { desc = 'Write buffer if m
 
 -- delete single character without copying into register
 vim.keymap.set('n', 'x', '"_x')
--- paste over currently selected text without yanking it
-vim.keymap.set('v', 'p', '"_dP')
-vim.keymap.set('v', 'P', '"_dP')
+-- Paste over the selection without yanking it. Visual-mode P already keeps the
+-- register and, unlike "_dP, puts the text in place at the end of a line.
+-- Visual mode only: in Select mode (snippet placeholders) p is typed text.
+vim.keymap.set('x', 'p', 'P', { desc = 'Paste over selection, keeping the register' })
 
 -- paste on new line
 vim.keymap.set('n', '<C-p>', ':put<CR>')
