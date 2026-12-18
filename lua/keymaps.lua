@@ -65,6 +65,10 @@ vim.keymap.set('n', '<C-p>', ':put<CR>')
 vim.keymap.set('n', '<Right>', ':bnext<CR>', opts)
 vim.keymap.set('n', '<Left>', ':bprevious<CR>', opts)
 
--- Map enter to ciw in normal mode
-vim.keymap.set('n', '<CR>', 'ciw', opts)
+-- Enter changes the word under the cursor in file buffers. Elsewhere (quickfix
+-- and location lists, the command-line window, help, terminals) it keeps its
+-- built-in action, such as jumping to the selected list entry.
+vim.keymap.set('n', '<CR>', function()
+  return vim.bo.buftype == '' and 'ciw' or '<CR>'
+end, { expr = true, silent = true, desc = 'Change inner word' })
 vim.keymap.set('n', '<BS>', 'ci', opts)

@@ -23,3 +23,33 @@ vim.api.nvim_feedkeys('gcc', 'xt', false)
 T.eq('local value = 1', vim.api.nvim_buf_get_lines(0, 0, 1, false)[1])
 vim.api.nvim_feedkeys('Vjgc', 'xt', false)
 T.eq({ '-- local value = 1', '-- return value' }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+
+-- Enter changes the word under the cursor in a file buffer...
+local enter = vim.keycode '<CR>'
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'alpha beta', 'gamma beta' })
+vim.api.nvim_win_set_cursor(0, { 1, 6 })
+vim.api.nvim_feedkeys(enter .. 'delta' .. vim.keycode '<Esc>', 'xt', false)
+T.eq('alpha delta', vim.api.nvim_buf_get_lines(0, 0, 1, false)[1])
+-- ...but jumps to the selected entry in quickfix and location lists.
+local file_buffer = vim.api.nvim_get_current_buf()
+local entries = { { bufnr = file_buffer, lnum = 2, col = 7, text = 'beta' } }
+local lists = {
+  copen = function()
+    vim.fn.setqflist(entries)
+  end,
+  lopen = function()
+    vim.fn.setloclist(0, entries)
+  end,
+}
+for open, fill in pairs(lists) do
+  vim.api.nvim_set_current_buf(file_buffer)
+  fill()
+  vim.cmd(open)
+  T.eq('qf', vim.bo.filetype)
+  vim.v.errmsg = ''
+  vim.api.nvim_feedkeys(enter, 'xt', false)
+  T.eq('', vim.v.errmsg)
+  T.eq(file_buffer, vim.api.nvim_get_current_buf())
+  T.eq({ 2, 6 }, vim.api.nvim_win_get_cursor(0))
+  vim.cmd 'cclose | lclose'
+end
