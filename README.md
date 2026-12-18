@@ -74,10 +74,7 @@ Trouble handles diagnostic and result lists. Themes remain available on startup
 so the theme picker can enumerate them, while shared Blink/Telescope startup
 requirements are explicit in their specs.
 
-The dashboard handles an empty launch. A single directory argument becomes the
-working directory and opens its dashboard. Files and piped stdin remain visible.
-Neovide overrides run after general options, and dashboard visibility is
-configured without forcing statuslines on every window event.
+The dashboard handles an empty launch. A single directory argument becomes the working directory: the dashboard opens with that workspace's recent files if it has any, and Yazi opens on the directory otherwise. Recent files inside a nested Git repository belong to that repository, not the workspace, and symlinked paths are resolved before comparing. Files and piped stdin remain visible. Neovide overrides run after general options, and dashboard visibility is configured without forcing statuslines on every window event.
 
 ## Key mappings
 
