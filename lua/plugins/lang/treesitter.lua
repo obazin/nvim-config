@@ -105,6 +105,20 @@ return { -- Highlight, edit, and navigate code
 
     -- Move keymaps
     local move_modes = { 'n', 'x', 'o' }
+    -- Loops use ]o and scopes ]x: Neovim's ]l/[l/]L/[L walk the location list
+    -- and ]s/[s jump between misspellings.
+
+    -- In diff mode ]c and [c keep their built-in meaning: next and previous change.
+    local function class_or_change(keys, method, description)
+      vim.keymap.set(move_modes, keys, function()
+        if vim.wo.diff then
+          return keys
+        end
+        return "<Cmd>lua require('nvim-treesitter-textobjects.move')."
+          .. method
+          .. "('@class.outer', 'textobjects')<CR>"
+      end, { expr = true, desc = description })
+    end
 
     -- goto_next_start
     vim.keymap.set(move_modes, ']f', function()
@@ -113,16 +127,14 @@ return { -- Highlight, edit, and navigate code
     vim.keymap.set(move_modes, ']m', function()
       require('nvim-treesitter-textobjects.move').goto_next_start('@function.outer', 'textobjects')
     end, { desc = 'Next method/function def start' })
-    vim.keymap.set(move_modes, ']c', function()
-      require('nvim-treesitter-textobjects.move').goto_next_start('@class.outer', 'textobjects')
-    end, { desc = 'Next class start' })
+    class_or_change(']c', 'goto_next_start', 'Next class start (next change in diff mode)')
     vim.keymap.set(move_modes, ']i', function()
       require('nvim-treesitter-textobjects.move').goto_next_start('@conditional.outer', 'textobjects')
     end, { desc = 'Next conditional start' })
-    vim.keymap.set(move_modes, ']l', function()
+    vim.keymap.set(move_modes, ']o', function()
       require('nvim-treesitter-textobjects.move').goto_next_start('@loop.outer', 'textobjects')
     end, { desc = 'Next loop start' })
-    vim.keymap.set(move_modes, ']s', function()
+    vim.keymap.set(move_modes, ']x', function()
       require('nvim-treesitter-textobjects.move').goto_next_start('@local.scope', 'locals')
     end, { desc = 'Next scope' })
     vim.keymap.set(move_modes, ']z', function()
@@ -142,7 +154,7 @@ return { -- Highlight, edit, and navigate code
     vim.keymap.set(move_modes, ']I', function()
       require('nvim-treesitter-textobjects.move').goto_next_end('@conditional.outer', 'textobjects')
     end, { desc = 'Next conditional end' })
-    vim.keymap.set(move_modes, ']L', function()
+    vim.keymap.set(move_modes, ']O', function()
       require('nvim-treesitter-textobjects.move').goto_next_end('@loop.outer', 'textobjects')
     end, { desc = 'Next loop end' })
 
@@ -153,15 +165,17 @@ return { -- Highlight, edit, and navigate code
     vim.keymap.set(move_modes, '[m', function()
       require('nvim-treesitter-textobjects.move').goto_previous_start('@function.outer', 'textobjects')
     end, { desc = 'Prev method/function def start' })
-    vim.keymap.set(move_modes, '[c', function()
-      require('nvim-treesitter-textobjects.move').goto_previous_start('@class.outer', 'textobjects')
-    end, { desc = 'Prev class start' })
+    class_or_change('[c', 'goto_previous_start', 'Prev class start (previous change in diff mode)')
     vim.keymap.set(move_modes, '[i', function()
       require('nvim-treesitter-textobjects.move').goto_previous_start('@conditional.outer', 'textobjects')
     end, { desc = 'Prev conditional start' })
-    vim.keymap.set(move_modes, '[l', function()
+    vim.keymap.set(move_modes, '[o', function()
       require('nvim-treesitter-textobjects.move').goto_previous_start('@loop.outer', 'textobjects')
     end, { desc = 'Prev loop start' })
+
+    vim.keymap.set(move_modes, '[x', function()
+      require('nvim-treesitter-textobjects.move').goto_previous_start('@local.scope', 'locals')
+    end, { desc = 'Prev scope' })
 
     -- goto_previous_end
     vim.keymap.set(move_modes, '[F', function()
@@ -176,7 +190,7 @@ return { -- Highlight, edit, and navigate code
     vim.keymap.set(move_modes, '[I', function()
       require('nvim-treesitter-textobjects.move').goto_previous_end('@conditional.outer', 'textobjects')
     end, { desc = 'Prev conditional end' })
-    vim.keymap.set(move_modes, '[L', function()
+    vim.keymap.set(move_modes, '[O', function()
       require('nvim-treesitter-textobjects.move').goto_previous_end('@loop.outer', 'textobjects')
     end, { desc = 'Prev loop end' })
   end,

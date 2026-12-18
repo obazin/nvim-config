@@ -45,11 +45,13 @@ Navigate between code elements using `]` (next) and `[` (previous). Lowercase = 
 | `]m`       | `[m`       | `]M`     | `[M`     | Method/function def |
 | `]c`       | `[c`       | `]C`     | `[C`     | Class               |
 | `]i`       | `[i`       | `]I`     | `[I`     | Conditional         |
-| `]l`       | `[l`       | `]L`     | `[L`     | Loop                |
-| `]s`       | `[s`       |          |          | Scope               |
-| `]z`       | `[z`       |          |          | Fold                |
+| `]o`       | `[o`       | `]O`     | `[O`     | Loop                |
+| `]x`       | `[x`       |          |          | Scope               |
+| `]z`       |            |          |          | Fold                |
 
 Example: `]m` jumps to the next function definition, `[i` jumps back to the previous if-block.
+
+Neovim's own bracket keys stay available: `]l`/`[l`/`]L`/`[L` walk the location list and `]s`/`[s` jump between misspellings. In diff mode, `]c` and `[c` jump to the next and previous change instead of a class.
 
 ---
 
