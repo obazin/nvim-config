@@ -106,7 +106,10 @@ local toggle = vim.api.nvim_buf_call(b1, function()
   return vim.fn.maparg(' th', 'n', false, true).callback
 end)
 vim.lsp.get_clients, vim.lsp.get_client_by_id = get_clients, get_client_by_id
-vim.lsp.inlay_hint.enable(false)
+-- Start from Neovim's default (buffers off, no global setting). Since 0.13 a
+-- global `enable(false)` wins over a per-buffer enable in `is_enabled()`,
+-- which the real config never sets.
+T.eq(false, vim.lsp.inlay_hint.is_enabled { bufnr = b1 })
 toggle()
 T.eq(true, vim.lsp.inlay_hint.is_enabled { bufnr = b1 })
 T.eq(false, vim.lsp.inlay_hint.is_enabled { bufnr = b2 })
