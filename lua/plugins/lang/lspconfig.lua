@@ -23,7 +23,7 @@ return { -- LSP Configuration & Plugins
             return
           end
         end
-        vim.api.nvim_clear_autocmds { group = highlight_group, buffer = event.buf }
+        vim.api.nvim_clear_autocmds { group = highlight_group, buf = event.buf }
         vim.api.nvim_buf_call(event.buf, vim.lsp.buf.clear_references)
       end,
     })
@@ -76,15 +76,15 @@ return { -- LSP Configuration & Plugins
 
         if client and client:supports_method('textDocument/documentHighlight', event.buf) then
           -- One set per buffer, even when several clients attach or restart.
-          vim.api.nvim_clear_autocmds { group = highlight_group, buffer = event.buf }
+          vim.api.nvim_clear_autocmds { group = highlight_group, buf = event.buf }
           vim.api.nvim_create_autocmd({ 'CursorHold', 'CursorHoldI' }, {
-            buffer = event.buf,
+            buf = event.buf,
             group = highlight_group,
             callback = vim.lsp.buf.document_highlight,
           })
 
           vim.api.nvim_create_autocmd({ 'CursorMoved', 'CursorMovedI' }, {
-            buffer = event.buf,
+            buf = event.buf,
             group = highlight_group,
             callback = vim.lsp.buf.clear_references,
           })
@@ -287,7 +287,7 @@ return { -- LSP Configuration & Plugins
             client:exec_cmd({
               title = command[2],
               command = command[3],
-              arguments = { { uri = vim.uri_from_bufnr(bufnr), version = vim.lsp.util.buf_versions[bufnr] } },
+              arguments = { { uri = vim.uri.from_buf(bufnr), version = vim.lsp.util.buf_versions[bufnr] } },
             }, { bufnr = bufnr })
           end, { desc = 'Ruff: ' .. command[2] })
         end

@@ -35,7 +35,7 @@ end)
 T.eq('ruff.applyAutofix', calls[1][1].command)
 T.eq('ruff.applyOrganizeImports', calls[2][1].command)
 for _, call in ipairs(calls) do
-  T.eq({ { uri = vim.uri_from_bufnr(b1), version = 7 } }, call[1].arguments)
+  T.eq({ { uri = vim.uri.from_buf(b1), version = 7 } }, call[1].arguments)
   T.eq(b1, call[2].bufnr)
 end
 T.eq(nil, vim.lsp.config.ruff.commands)
