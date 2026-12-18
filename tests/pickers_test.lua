@@ -4,6 +4,9 @@ end
 require('telescope').setup {}
 local root = vim.fn.tempname()
 vim.fn.mkdir(root, 'p')
+-- Buffer names use the resolved working directory; on macOS the temporary
+-- directory lives behind a symlink (/var -> /private/var).
+root = assert(vim.uv.fs_realpath(root))
 vim.fn.writefile({}, root .. '/.notes')
 for name, tags in pairs { first = 'lua', second = 'work', both = 'lua, work' } do
   vim.fn.writefile({ '---', 'tags: [' .. tags .. ']', '---', name }, root .. '/' .. name .. '.md')

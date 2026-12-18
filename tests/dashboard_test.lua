@@ -2,6 +2,9 @@ T.plugin 'dashboard-nvim'
 local root = vim.fn.getcwd()
 local directory = vim.fn.tempname()
 vim.fn.mkdir(directory .. '/project', 'p')
+-- Neovim reports resolved working directories; on macOS the temporary
+-- directory lives behind a symlink (/var -> /private/var).
+directory = assert(vim.uv.fs_realpath(directory))
 local function launch(args, stdin, oldfiles)
   local cmd = { vim.v.progpath, '--headless', '-i', 'NONE', '-u', root .. '/tests/fixtures/dashboard_init.lua' }
   vim.list_extend(cmd, args)
