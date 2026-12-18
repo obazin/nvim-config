@@ -31,8 +31,9 @@ return {
   },
   ---@type YaziConfig | {}
   opts = {
-    -- if you want to open yazi instead of netrw, see below for more info
-    open_for_directories = false,
+    -- Open yazi instead of a directory listing for `:edit <directory>`. Startup
+    -- with a directory argument is handled in autocommands.lua.
+    open_for_directories = true,
     keymaps = {
       show_help = '<f1>',
     },
@@ -42,5 +43,7 @@ return {
     -- More details: https://github.com/mikavilpas/yazi.nvim/issues/802
     -- vim.g.loaded_netrw = 1
     vim.g.loaded_netrwPlugin = 1
+    -- Neovim 0.13+ ships its own directory browser (`:h dir`); disable it too.
+    vim.g.loaded_nvim_dir_plugin = 1
   end,
 }
