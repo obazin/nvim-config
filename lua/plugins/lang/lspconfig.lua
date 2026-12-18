@@ -31,14 +31,18 @@ return { -- LSP Configuration & Plugins
       group = vim.api.nvim_create_augroup('kickstart-lsp-attach', { clear = true }),
       callback = function(event)
         -- Create local mapping function to avoid repetitions
-        local map = function(keys, func, desc)
-          vim.keymap.set('n', keys, func, { buffer = event.buf, desc = 'LSP: ' .. desc })
+        local map = function(keys, func, desc, options)
+          options = vim.tbl_extend('force', { buffer = event.buf, desc = 'LSP: ' .. desc }, options or {})
+          vim.keymap.set('n', keys, func, options)
         end
 
         --  To jump back, press <C-t>.
         map('gd', require('telescope.builtin').lsp_definitions, '[G]oto [D]efinition')
 
-        map('gr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences')
+        -- nowait: Neovim's global grr/grn/gra/gri/grt/grx defaults would otherwise
+        -- make gr wait 'timeoutlen' for a longer match. Those defaults are
+        -- unreachable in LSP buffers; rename and code actions have leader keys.
+        map('gr', require('telescope.builtin').lsp_references, '[G]oto [R]eferences', { nowait = true })
 
         map('gI', require('telescope.builtin').lsp_implementations, '[G]oto [I]mplementation')
 

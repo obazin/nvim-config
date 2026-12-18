@@ -102,6 +102,13 @@ clients[1].supports_method = function(_, method)
   return method == 'textDocument/inlayHint'
 end
 event('LspAttach', b1, 1)
+-- gr fires at once despite Neovim's longer gr* defaults.
+vim.api.nvim_buf_call(b1, function()
+  local references = vim.fn.maparg('gr', 'n', false, true)
+  T.eq(1, references.buffer)
+  T.eq(1, references.nowait)
+  assert(vim.fn.maparg('grr', 'n') ~= '', "Neovim's default grr is missing")
+end)
 local toggle = vim.api.nvim_buf_call(b1, function()
   return vim.fn.maparg(' th', 'n', false, true).callback
 end)
