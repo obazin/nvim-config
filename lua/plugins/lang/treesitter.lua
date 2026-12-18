@@ -70,12 +70,12 @@ return { -- Highlight, edit, and navigate code
     -- Select keymaps
     sel('a=', '@assignment.outer', 'Select outer part of an assignment')
     sel('i=', '@assignment.inner', 'Select inner part of an assignment')
-    sel('l=', '@assignment.lhs', 'Select left hand side of an assignment')
-    sel('r=', '@assignment.rhs', 'Select right hand side of an assignment')
-    sel('a:', '@property.outer', 'Select outer part of an object property')
-    sel('i:', '@property.inner', 'Select inner part of an object property')
-    sel('l:', '@property.lhs', 'Select left part of an object property')
-    sel('r:', '@property.rhs', 'Select right part of an object property')
+    -- Name/key and value sides, from anywhere in an assignment or object pair.
+    -- Kept under i: an l or r prefix would make those keys wait in Visual and
+    -- Operator-pending modes. No language defines @property captures; object
+    -- pairs are @assignment captures.
+    sel('ik', '@assignment.lhs', 'Select the name or key side of an assignment')
+    sel('iv', '@assignment.rhs', 'Select the value side of an assignment')
     sel('aa', '@parameter.outer', 'Select outer part of a parameter/argument')
     sel('ia', '@parameter.inner', 'Select inner part of a parameter/argument')
     sel('ai', '@conditional.outer', 'Select outer part of a conditional')
@@ -93,18 +93,12 @@ return { -- Highlight, edit, and navigate code
     vim.keymap.set('n', '<leader>sxa', function()
       require('nvim-treesitter-textobjects.swap').swap_next '@parameter.inner'
     end, { desc = 'Swap next parameter' })
-    vim.keymap.set('n', '<leader>sx:', function()
-      require('nvim-treesitter-textobjects.swap').swap_next '@property.outer'
-    end, { desc = 'Swap next property' })
     vim.keymap.set('n', '<leader>sxm', function()
       require('nvim-treesitter-textobjects.swap').swap_next '@function.outer'
     end, { desc = 'Swap next function' })
     vim.keymap.set('n', '<leader>sxA', function()
       require('nvim-treesitter-textobjects.swap').swap_previous '@parameter.inner'
     end, { desc = 'Swap prev parameter' })
-    vim.keymap.set('n', '<leader>sx;', function()
-      require('nvim-treesitter-textobjects.swap').swap_previous '@property.outer'
-    end, { desc = 'Swap prev property' })
     vim.keymap.set('n', '<leader>sxM', function()
       require('nvim-treesitter-textobjects.swap').swap_previous '@function.outer'
     end, { desc = 'Swap prev function' })

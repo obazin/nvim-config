@@ -26,14 +26,12 @@ Use with operators (`d`, `c`, `y`, `v`). Prefix `a` = around, `i` = inside.
 | `ia`  | Parameter/argument      |
 | `a=`  | Assignment (outer)      |
 | `i=`  | Assignment (inner)      |
-| `l=`  | Assignment left-hand    |
-| `r=`  | Assignment right-hand   |
-| `a:`  | Object property (outer) |
-| `i:`  | Object property (inner) |
-| `l:`  | Property left-hand      |
-| `r:`  | Property right-hand     |
+| `ik`  | Assignment name or key  |
+| `iv`  | Assignment value        |
 
-Example: `daf` deletes a function call, `cim` changes the body of a function, `via` selects an argument.
+Assignments include object key/value pairs. `i=` selects whichever side the cursor is on; `ik` and `iv` select the name or value side from anywhere in the assignment.
+
+Example: `daf` deletes a function call, `cim` changes the body of a function, `via` selects an argument, `civ` changes an assigned value.
 
 ---
 
@@ -62,7 +60,6 @@ Reorder adjacent code elements. `<leader>sx` prefix. Lowercase = swap with next,
 | Next           | Previous       | Object            |
 |----------------|----------------|-------------------|
 | `<leader>sxa`   | `<leader>sxA`   | Parameter/argument |
-| `<leader>sx:`   | `<leader>sx;`   | Object property    |
 | `<leader>sxm`   | `<leader>sxM`   | Method/function    |
 
 Example: with the cursor on a function argument, `<leader>sxa` swaps it with the next argument.
