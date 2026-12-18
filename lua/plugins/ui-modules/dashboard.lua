@@ -14,6 +14,15 @@ return {
       end
     end
 
+    -- In a workspace, list only its own recent files, leaving out nested git
+    -- repositories. The startup choice between dashboard and yazi uses the
+    -- same list (see autocommands.lua).
+    if opened_in_dir then
+      require('dashboard.utils').get_mru_list = function()
+        return require('custom.recent-files').in_directory(vim.fn.getcwd())
+      end
+    end
+
     require('dashboard').setup {
       theme = 'hyper',
       hide = { statusline = not vim.g.neovide },

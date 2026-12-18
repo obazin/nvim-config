@@ -25,6 +25,7 @@ vim.api.nvim_create_autocmd('VimEnter', {
       io.stdout:write(vim.json.encode {
         cwd = vim.fn.getcwd(),
         ft = vim.bo.filetype,
+        name = vim.api.nvim_buf_get_name(0),
         yazi = vim.g.audit_yazi_path or vim.NIL,
         lines = vim.api.nvim_buf_get_lines(0, 0, -1, false),
       })

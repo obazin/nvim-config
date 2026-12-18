@@ -19,14 +19,34 @@ local function launch(args, stdin, oldfiles)
 end
 vim.fn.writefile({ 'recent' }, directory .. '/project/recent.txt')
 vim.fn.writefile({ 'elsewhere' }, directory .. '/elsewhere.txt')
+vim.fn.mkdir(directory .. '/project/nested/.git', 'p')
+vim.fn.writefile({ 'nested' }, directory .. '/project/nested/inner.txt')
+local function contains(lines, text)
+  return table.concat(lines, '\n'):find(text, 1, true) ~= nil
+end
 for _, argument in ipairs { 'project', directory .. '/project' } do
   -- Recent files in the workspace: the dashboard lists them.
   local recent = launch({ argument }, nil, { directory .. '/project/recent.txt' })
   T.eq(directory .. '/project', recent.cwd)
   T.eq('dashboard', recent.ft)
+  -- A buffer still named after the directory would be replaced by yazi.nvim.
+  T.eq('', recent.name)
   T.eq(vim.NIL, recent.yazi)
+  -- The list leaves out files of a nested git repository.
+  local mixed = launch(
+    { argument },
+    nil,
+    { directory .. '/project/nested/inner.txt', directory .. '/project/recent.txt' }
+  )
+  T.eq('dashboard', mixed.ft)
+  assert(contains(mixed.lines, 'recent.txt'))
+  assert(not contains(mixed.lines, 'inner.txt'))
   -- No recent file in the workspace (missing or outside it): yazi opens.
-  local fresh = launch({ argument }, nil, { directory .. '/elsewhere.txt', directory .. '/project/deleted.txt' })
+  local fresh = launch(
+    { argument },
+    nil,
+    { directory .. '/elsewhere.txt', directory .. '/project/deleted.txt', directory .. '/project/nested/inner.txt' }
+  )
   T.eq(directory .. '/project', fresh.cwd)
   T.eq(directory .. '/project/', fresh.yazi)
   assert(fresh.ft ~= 'dashboard')

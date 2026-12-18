@@ -18,18 +18,6 @@ vim.api.nvim_create_autocmd('TextYankPost', {
 if vim.fn.argc() == 1 and vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
   local directory = vim.fn.fnamemodify(vim.fn.argv(0), ':p')
 
-  -- Same filter as the dashboard's `mru.cwd_only` list: readable files below
-  -- the workspace directory.
-  local function has_recent_files()
-    for _, recent_file in ipairs(vim.v.oldfiles or {}) do
-      local path = vim.fn.fnamemodify(recent_file, ':p')
-      if vim.fn.filereadable(path) == 1 and path:sub(1, #directory) == directory then
-        return true
-      end
-    end
-    return false
-  end
-
   vim.api.nvim_create_autocmd('VimEnter', {
     group = vim.api.nvim_create_augroup('startup-directory', { clear = true }),
     once = true,
@@ -40,15 +28,18 @@ if vim.fn.argc() == 1 and vim.fn.isdirectory(vim.fn.argv(0)) == 1 then
           return
         end
         vim.api.nvim_set_current_dir(directory)
-        if has_recent_files() then
-          vim.cmd 'Dashboard'
-          return
-        end
-        -- Swap the directory buffer for an empty one first, so loading yazi
-        -- does not also hijack it and yazi has a normal buffer to return to.
+        -- Swap the directory buffer for an empty one first: yazi.nvim loads on
+        -- VeryLazy and replaces any buffer still named after a directory with
+        -- yazi, which would hide the dashboard. It also leaves yazi a normal
+        -- buffer to return to.
         vim.api.nvim_win_set_buf(0, vim.api.nvim_create_buf(true, false))
         pcall(vim.api.nvim_buf_delete, directory_buffer, { force = true })
-        require('yazi').yazi(nil, directory)
+        -- Same list the dashboard shows (see plugins/ui-modules/dashboard.lua).
+        if #require('custom.recent-files').in_directory(directory) > 0 then
+          vim.cmd 'Dashboard'
+        else
+          require('yazi').yazi(nil, directory)
+        end
       end)
     end,
   })
