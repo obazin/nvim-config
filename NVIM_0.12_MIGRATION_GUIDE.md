@@ -1,8 +1,6 @@
 # Neovim 0.12 maintenance guide
 
-This configuration requires Neovim 0.12 or newer. These notes describe its current
-API choices, verified against Neovim 0.12.6 and the committed plugin revisions.
-They replace the speculative pre-release migration checklist.
+This configuration requires Neovim 0.13 or newer, because it uses `vim.hl.hl_op()`, `vim.uri.from_buf()` and the autocommand `buf` key, which are new in 0.13. These notes describe the native API choices adopted for 0.12, verified then against Neovim 0.12.6 and the committed plugin revisions; they still apply under 0.13. They replace the speculative pre-release migration checklist.
 
 ## Native LSP configuration
 

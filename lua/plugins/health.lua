@@ -7,10 +7,10 @@
 
 local check_version = function()
   local verstr = string.format('%s.%s.%s', vim.version().major, vim.version().minor, vim.version().patch)
-  if vim.fn.has 'nvim-0.12' == 1 then
+  if vim.fn.has 'nvim-0.13' == 1 then
     vim.health.ok(string.format("Neovim version is: '%s'", verstr))
   else
-    vim.health.error(string.format('Neovim %s is unsupported; this configuration requires 0.12 or newer', verstr))
+    vim.health.error(string.format('Neovim %s is unsupported; this configuration requires 0.13 or newer', verstr))
   end
 end
 

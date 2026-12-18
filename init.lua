@@ -1,5 +1,5 @@
-if vim.fn.has 'nvim-0.12' == 0 then
-  error 'This configuration requires Neovim 0.12 or newer'
+if vim.fn.has 'nvim-0.13' == 0 then
+  error 'This configuration requires Neovim 0.13 or newer'
 end
 
 require 'options'

@@ -7,8 +7,7 @@ or declared as dependencies.
 
 ## Requirements and installation
 
-Neovim **0.12 or newer** is required. The audit checks were run with 0.12.6.
-Check `nvim --version` before using a distribution package.
+Neovim **0.13 or newer** is required: the configuration uses `vim.hl.hl_op()`, `vim.uri.from_buf()` and the autocommand `buf` key, all new in 0.13. The checks were run with 0.13.0. Check `nvim --version` before using a distribution package.
 
 Install Git, ripgrep (`rg`), `make`, a C compiler, and `tree-sitter` for plugin and
 parser builds. A Nerd Font is expected. `fd` is optional. Yazi, LazyGit, and Claude
@@ -137,9 +136,7 @@ service during startup checks. It does not launch a graphical Neovide session or
 exercise external debug adapters. Individual checks can be run with, for example,
 `bash tests/run.sh tests/lsp_test.lua`.
 
-Keep imports in `init.lua`, configure only deliberate deviations from plugin
-defaults, and update the lockfile alongside plugin changes. See the
-[0.12 maintenance guide](NVIM_0.12_MIGRATION_GUIDE.md) for the native APIs used here.
+Keep imports in `init.lua`, configure only deliberate deviations from plugin defaults, and update the lockfile alongside plugin changes. See the [maintenance guide](NVIM_0.12_MIGRATION_GUIDE.md) for the native APIs used here.
 
 ## Credits
 
