@@ -30,6 +30,12 @@ for _, gui in ipairs { '0', '1' } do
   T.eq('[S]earch files by [M]odified date', report.search)
   -- Paragraph motions, S (change line) and Visual R (replace lines) stay built-in.
   T.eq(true, report.aerial)
+  -- The debugger waits for its first key, command or require.
+  T.eq(false, report.plugins['nvim-dap'])
+  T.eq(false, report.plugins['nvim-dap-ui'])
+  T.eq({ 'Debug: Toggle Breakpoint', 'Debug: Continue', 'Debug: Toggle UI' }, report.debug_keys)
+  T.eq(2, report.dap_command)
+  T.eq(true, report.debug_ui)
   -- The tmux or herdr navigator owns CTRL+<hjkl>.
   for _, navigation in ipairs(report.window_navigation) do
     assert(navigation:find 'Navigate' or navigation:find 'TmuxNavigate', 'Unexpected window key: ' .. navigation)

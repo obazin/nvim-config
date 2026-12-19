@@ -38,6 +38,13 @@ vim.api.nvim_create_autocmd('VimEnter', {
         for name, plugin in pairs(require('lazy.core.config').plugins) do
           plugins[name] = not not plugin._.loaded
         end
+        local debug_keys = {}
+        for _, keys in ipairs { ' db', ' dc', ' du' } do
+          debug_keys[#debug_keys + 1] = vim.fn.maparg(keys, 'n', false, true).desc or ''
+        end
+        -- Requiring dap, as rustaceanvim does, loads it with the UI listeners.
+        require 'dap'
+        local debug_ui = require('dap').listeners.before.launch.dapui_config ~= nil
         require('lazy.manage.lock').update()
         io.stdout:write(vim.json.encode {
           plugins = plugins,
@@ -73,6 +80,9 @@ vim.api.nvim_create_autocmd('VimEnter', {
             local mapping = vim.fn.maparg(key, 'n', false, true)
             return mapping.desc or mapping.rhs or ''
           end, { '<C-h>', '<C-j>', '<C-k>', '<C-l>' }),
+          debug_keys = debug_keys,
+          debug_ui = debug_ui,
+          dap_command = vim.fn.exists ':DapContinue',
           symbols = { vim.fn.maparg(']y', 'n', false, true).desc, vim.fn.maparg('[y', 'n', false, true).desc },
         })
       end, debug.traceback)
