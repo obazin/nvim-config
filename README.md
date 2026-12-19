@@ -89,14 +89,13 @@ The leader is Space. Use `<leader>sk` to inspect mappings.
 | `<leader>st` | Notes by frontmatter tags |
 | `<leader>sx…` | Swap syntax objects; see the textobject reference |
 | `al` / `il` | Around/inside a Tree-sitter loop |
-| `s` / `S` | Flash jump / Tree-sitter jump |
+| `s` | Flash jump |
 | `gsa` / `gsd` / `gsr` | Add / delete / replace surroundings |
 | `<leader>th` | Toggle inlay hints in the current buffer |
 | `<leader>ut` | Preview, select, and persist a colorscheme |
 | `<leader>lf` / `<leader>ngs` | Neo-tree files / Git status |
 | `<leader>-` / `<leader>f` | Yazi at the current file / working directory |
 | `<leader>o` | Toggle the document outline |
-| `{` / `}` in Aerial-supported buffers | Previous / next document symbol |
 
 Full structural mappings are in [textobjects-keybindings.md](textobjects-keybindings.md).
 The [training guide](neovim-training.md) introduces the underlying editing model.

@@ -50,6 +50,22 @@ vim.api.nvim_create_autocmd('VimEnter', {
           swap = vim.fn.maparg(' sxm', 'n', false, true).desc,
           search = vim.fn.maparg(' sm', 'n', false, true).desc,
           snippets = require('blink.cmp.config').snippets.preset,
+          -- Built-in keys plugins must leave alone, in the opened file buffer.
+          builtin_keys = vim.tbl_map(function(key)
+            local mapping = vim.fn.maparg(key[2], key[1], false, true)
+            return mapping.desc or mapping.rhs or (mapping.callback and 'callback') or ''
+          end, {
+            { 'n', '{' },
+            { 'n', '}' },
+            { 'x', '{' },
+            { 'o', '}' },
+            { 'n', 'S' },
+            { 'x', 'S' },
+            { 'o', 'S' },
+            { 'x', 'R' },
+            { 'o', 'R' },
+          }),
+          aerial = package.loaded.aerial ~= nil,
         })
       end, debug.traceback)
       if not ok then
