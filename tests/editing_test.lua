@@ -107,3 +107,17 @@ vim.api.nvim_win_set_cursor(0, { 2, 0 })
 vim.api.nvim_feedkeys('viwp', 'xt', false)
 T.eq('NEW', vim.api.nvim_buf_get_lines(0, 1, 2, false)[1])
 T.eq({ 2 }, highlighted_lines())
+
+-- <C-p> puts on a new line without opening the command line.
+local command_lines = 0
+vim.api.nvim_create_autocmd('CmdlineEnter', {
+  callback = function()
+    command_lines = command_lines + 1
+  end,
+})
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'first', 'second' })
+vim.fn.setreg('"', 'pasted', 'v')
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+vim.api.nvim_feedkeys(vim.keycode '<C-p>', 'xt', false)
+T.eq({ 'first', 'pasted', 'second' }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+T.eq(0, command_lines)

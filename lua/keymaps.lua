@@ -53,8 +53,8 @@ vim.keymap.set('n', 'x', '"_x')
 -- Visual mode only: in Select mode (snippet placeholders) p is typed text.
 vim.keymap.set('x', 'p', 'P', { desc = 'Paste over selection, keeping the register' })
 
--- paste on new line
-vim.keymap.set('n', '<C-p>', ':put<CR>')
+-- Put the register on a new line, without opening the command line.
+vim.keymap.set('n', '<C-p>', '<Cmd>put<CR>', { desc = 'Put on a new line' })
 
 -- buffer navigation
 vim.keymap.set('n', '<Right>', ':bnext<CR>', opts)
