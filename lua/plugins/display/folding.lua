@@ -14,7 +14,7 @@ return {
       if not winid then
         vim.lsp.buf.hover()
       end
-    end, { desc = 'Open all folds' })
+    end, { desc = 'Peek folded lines, or show hover documentation' })
 
     require('ufo').setup {
       provider_selector = function(bufnr, filetype, buftype)
