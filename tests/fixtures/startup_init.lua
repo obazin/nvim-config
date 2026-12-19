@@ -66,6 +66,7 @@ vim.api.nvim_create_autocmd('VimEnter', {
             { 'o', 'R' },
           }),
           aerial = package.loaded.aerial ~= nil,
+          symbols = { vim.fn.maparg(']y', 'n', false, true).desc, vim.fn.maparg('[y', 'n', false, true).desc },
         })
       end, debug.traceback)
       if not ok then

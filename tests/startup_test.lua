@@ -30,6 +30,7 @@ for _, gui in ipairs { '0', '1' } do
   T.eq('[S]earch files by [M]odified date', report.search)
   -- Paragraph motions, S (change line) and Visual R (replace lines) stay built-in.
   T.eq(true, report.aerial)
+  T.eq({ 'Next outline symbol', 'Previous outline symbol' }, report.symbols)
   T.eq({ '', '', '', '', '', '', '', '', '' }, report.builtin_keys)
   for _, removed in ipairs { 'nvim-lint', 'LuaSnip', 'Comment.nvim' } do
     T.eq(nil, report.plugins[removed])
