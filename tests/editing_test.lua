@@ -76,3 +76,34 @@ vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'foo bar' })
 vim.api.nvim_win_set_cursor(0, { 1, 4 })
 vim.api.nvim_feedkeys('viw' .. vim.keycode '<C-g>' .. 'pop' .. vim.keycode '<Esc>', 'xt', false)
 T.eq({ 'foo pop' }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+
+-- Yanked and put text is briefly highlighted, including a paste over a selection.
+require 'autocommands'
+local highlight = vim.api.nvim_create_namespace 'nvim.hl.events'
+local function highlighted_lines()
+  local lines = {}
+  for _, mark in ipairs(vim.api.nvim_buf_get_extmarks(0, highlight, 0, -1, {})) do
+    table.insert(lines, mark[2] + 1)
+  end
+  return lines
+end
+local function cleared()
+  return vim.wait(1000, function()
+    return #highlighted_lines() == 0
+  end)
+end
+vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'first', 'second', 'third' })
+vim.api.nvim_win_set_cursor(0, { 1, 0 })
+vim.api.nvim_feedkeys('yy', 'xt', false)
+T.eq({ 1 }, highlighted_lines())
+assert(cleared(), 'The yank highlight did not clear')
+vim.api.nvim_win_set_cursor(0, { 3, 0 })
+vim.api.nvim_feedkeys('p', 'xt', false)
+T.eq({ 'first', 'second', 'third', 'first' }, vim.api.nvim_buf_get_lines(0, 0, -1, false))
+T.eq({ 4 }, highlighted_lines())
+assert(cleared(), 'The put highlight did not clear')
+vim.fn.setreg('"', 'NEW', 'v')
+vim.api.nvim_win_set_cursor(0, { 2, 0 })
+vim.api.nvim_feedkeys('viwp', 'xt', false)
+T.eq('NEW', vim.api.nvim_buf_get_lines(0, 1, 2, false)[1])
+T.eq({ 2 }, highlighted_lines())
