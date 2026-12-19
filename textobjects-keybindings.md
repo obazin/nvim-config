@@ -41,17 +41,24 @@ Navigate between code elements using `]` (next) and `[` (previous). Lowercase = 
 
 | Next start | Prev start | Next end | Prev end | Object              |
 |------------|------------|----------|----------|---------------------|
-| `]f`       | `[f`       | `]F`     | `[F`     | Function call       |
-| `]m`       | `[m`       | `]M`     | `[M`     | Method/function def |
-| `]c`       | `[c`       | `]C`     | `[C`     | Class               |
-| `]i`       | `[i`       | `]I`     | `[I`     | Conditional         |
+|            |            | `]F`     | `[F`     | Function call       |
 | `]o`       | `[o`       | `]O`     | `[O`     | Loop                |
 | `]x`       | `[x`       |          |          | Scope               |
-| `]z`       |            |          |          | Fold                |
 
-Example: `]m` jumps to the next function definition, `[i` jumps back to the previous if-block.
+Example: `]o` jumps to the next loop, `[x` jumps back to the previous scope.
 
-Neovim's own bracket keys stay available: `]l`/`[l`/`]L`/`[L` walk the location list and `]s`/`[s` jump between misspellings. In diff mode, `]c` and `[c` jump to the next and previous change instead of a class.
+Only bracket keys Neovim leaves free are mapped, until the Tree-sitter keys are remapped. The method, class, conditional and fold motions, and the start of function calls, are unmapped for now, so Neovim's own keys keep their meaning:
+
+| Keys | Neovim's meaning |
+|---|---|
+| `]f` / `[f` | Same as `gf` |
+| `]m` / `[m`, `]M` / `[M` | Next / previous start and end of a method |
+| `]c` / `[c` | Next / previous diff change |
+| `]C` / `[C` | Next / previous cursor (multicursor) |
+| `]i` / `[i`, `]I` / `[I` | Show first / list all lines containing the word under the cursor, in this file and included files |
+| `]z` / `[z` | End / start of the current open fold |
+| `]s` / `[s` | Next / previous misspelling |
+| `]l` / `[l`, `]L` / `[L` | Location list |
 
 ---
 

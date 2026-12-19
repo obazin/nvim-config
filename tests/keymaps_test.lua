@@ -3,7 +3,34 @@ for _, name in ipairs { 'mini.nvim', 'nvim-treesitter-textobjects', 'telescope.n
   T.plugin(name)
 end
 package.loaded['nvim-treesitter'] = { install = function() end }
+-- Neovim's default bracket mappings (]l, ]q, ]d, ...), before any setup.
+local function bracket_mappings()
+  local mappings = {}
+  for _, mode in ipairs { 'n', 'x', 'o' } do
+    for _, mapping in ipairs(vim.api.nvim_get_keymap(mode)) do
+      if mapping.lhs:match '^[%[%]]' then
+        mappings[mode .. ' ' .. mapping.lhs] = mapping.desc or mapping.rhs or ''
+      end
+    end
+  end
+  return mappings
+end
+local defaults = bracket_mappings()
+assert(defaults['n ]l'], "Neovim's default ]l is missing")
+-- Built-in bracket commands (not mappings) that must stay unmapped.
+local builtins = { 'f', 'm', 'M', 'c', 'C', 'i', 'I', 'z', 's', 'S' }
 local function verify()
+  local current = bracket_mappings()
+  for key, description in pairs(defaults) do
+    T.eq(description, current[key])
+  end
+  for _, mode in ipairs { 'n', 'x', 'o' } do
+    for _, letter in ipairs(builtins) do
+      for _, bracket in ipairs { ']', '[' } do
+        T.eq('', vim.fn.maparg(bracket .. letter, mode))
+      end
+    end
+  end
   for _, mode in ipairs { 'o', 'x' } do
     T.eq('Select outer part of a loop', vim.fn.maparg('al', mode, false, true).desc)
     T.eq('Select inner part of a loop', vim.fn.maparg('il', mode, false, true).desc)
@@ -58,10 +85,7 @@ for _, case in ipairs {
   T.eq(case.expected, vim.fn.getreg '"')
 end
 
--- Loops and scopes leave Neovim's location-list and spelling keys alone.
-T.eq(':lnext', vim.fn.maparg(']l', 'n', false, true).desc)
-T.eq(':llast', vim.fn.maparg(']L', 'n', false, true).desc)
-T.eq('', vim.fn.maparg(']s', 'n'))
+-- Tree-sitter motions on keys Neovim leaves free.
 for keys, description in pairs {
   [']o'] = 'Next loop start',
   ['[o'] = 'Prev loop start',
@@ -75,7 +99,7 @@ for keys, description in pairs {
   end
 end
 
--- ]c and [c move between changes in diff mode and between classes elsewhere.
+-- Built-in ]c and [c move between diff changes.
 vim.cmd.tabnew()
 vim.api.nvim_buf_set_lines(0, 0, -1, false, { 'one', 'two', 'three', 'four', 'five', 'six', 'seven' })
 vim.cmd.diffthis()
@@ -90,8 +114,3 @@ T.eq(6, vim.api.nvim_win_get_cursor(0)[1])
 vim.api.nvim_feedkeys('[c', 'xt', false)
 T.eq(2, vim.api.nvim_win_get_cursor(0)[1])
 vim.cmd 'diffoff!'
-for keys, method in pairs { [']c'] = 'goto_next_start', ['[c'] = 'goto_previous_start' } do
-  local class_motion = vim.fn.maparg(keys, 'n', false, true)
-  T.eq(1, class_motion.expr)
-  assert(class_motion.callback():find(method .. "('@class.outer', 'textobjects')", 1, true))
-end
