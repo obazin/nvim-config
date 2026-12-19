@@ -53,7 +53,7 @@ vim.lsp.get_client_by_id = function()
 end
 local writes_before = #vim.api.nvim_get_autocmds { event = 'BufWritePost' }
 for _, buf in ipairs { b1, b2 } do
-  vim.api.nvim_exec_autocmds('LspAttach', { buffer = buf, data = { client_id = 1 } })
+  vim.api.nvim_exec_autocmds('LspAttach', { buf = buf, data = { client_id = 1 } })
 end
 T.eq(writes_before, #vim.api.nvim_get_autocmds { event = 'BufWritePost' })
 
@@ -74,10 +74,10 @@ vim.lsp.get_clients = function()
   return { clients[1], clients[2] }
 end
 local function event(name, buf, id)
-  vim.api.nvim_exec_autocmds(name, { buffer = buf, data = { client_id = id } })
+  vim.api.nvim_exec_autocmds(name, { buf = buf, data = { client_id = id } })
 end
 local function highlight_count(buf)
-  return #vim.api.nvim_get_autocmds { group = 'lsp-document-highlight', buffer = buf }
+  return #vim.api.nvim_get_autocmds { group = 'lsp-document-highlight', buf = buf }
 end
 event('LspAttach', b1, 1)
 event('LspAttach', b1, 2)
