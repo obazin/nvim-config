@@ -66,6 +66,9 @@ vim.api.nvim_create_autocmd('VimEnter', {
             { 'o', 'R' },
           }),
           aerial = package.loaded.aerial ~= nil,
+          flash = vim.tbl_map(function(key)
+            return vim.fn.maparg(key[2], key[1], false, true).desc or ''
+          end, { { 'n', 'gS' }, { 'x', 'gS' }, { 'o', 'gS' }, { 'x', 'gR' }, { 'o', 'gR' }, { 'n', 'gR' } }),
           symbols = { vim.fn.maparg(']y', 'n', false, true).desc, vim.fn.maparg('[y', 'n', false, true).desc },
         })
       end, debug.traceback)

@@ -90,6 +90,9 @@ The leader is Space. Use `<leader>sk` to inspect mappings.
 | `<leader>sx…` | Swap syntax objects; see the textobject reference |
 | `al` / `il` | Around/inside a Tree-sitter loop |
 | `s` | Flash jump |
+| `gS` / `gR` | Flash Tree-sitter jump / search (`gR` in Visual and Operator-pending modes only) |
+| `]g…` / `[g…` | Next / previous syntax object; see the textobject reference |
+| `]y` / `[y` in Aerial-supported buffers | Next / previous outline symbol |
 | `gsa` / `gsd` / `gsr` | Add / delete / replace surroundings |
 | `<leader>th` | Toggle inlay hints in the current buffer |
 | `<leader>ut` | Preview, select, and persist a colorscheme |
