@@ -103,42 +103,29 @@ return { -- Highlight, edit, and navigate code
       require('nvim-treesitter-textobjects.swap').swap_previous '@function.outer'
     end, { desc = 'Swap prev function' })
 
-    -- Move keymaps
+    -- Move keymaps: ]g (next) or [g (previous), then the selection's letter
+    -- (af, am, ac, ai, al); uppercase jumps to the end. Neovim keeps every
+    -- other bracket key. Folds use the built-in zj and zk.
     local move_modes = { 'n', 'x', 'o' }
-    -- Only bracket keys Neovim leaves free are mapped. Its built-in ]f ]m ]M ]c
-    -- ]C ]i ]I ]z ]s, their [ counterparts, and its default mappings (]l ]q ]d
-    -- and the rest) keep their meaning.
-
-    -- goto_next_start
-    vim.keymap.set(move_modes, ']o', function()
-      require('nvim-treesitter-textobjects.move').goto_next_start('@loop.outer', 'textobjects')
-    end, { desc = 'Next loop start' })
-    vim.keymap.set(move_modes, ']x', function()
-      require('nvim-treesitter-textobjects.move').goto_next_start('@local.scope', 'locals')
-    end, { desc = 'Next scope' })
-
-    -- goto_next_end
-    vim.keymap.set(move_modes, ']F', function()
-      require('nvim-treesitter-textobjects.move').goto_next_end('@call.outer', 'textobjects')
-    end, { desc = 'Next function call end' })
-    vim.keymap.set(move_modes, ']O', function()
-      require('nvim-treesitter-textobjects.move').goto_next_end('@loop.outer', 'textobjects')
-    end, { desc = 'Next loop end' })
-
-    -- goto_previous_start
-    vim.keymap.set(move_modes, '[o', function()
-      require('nvim-treesitter-textobjects.move').goto_previous_start('@loop.outer', 'textobjects')
-    end, { desc = 'Prev loop start' })
-    vim.keymap.set(move_modes, '[x', function()
-      require('nvim-treesitter-textobjects.move').goto_previous_start('@local.scope', 'locals')
-    end, { desc = 'Prev scope' })
-
-    -- goto_previous_end
-    vim.keymap.set(move_modes, '[F', function()
-      require('nvim-treesitter-textobjects.move').goto_previous_end('@call.outer', 'textobjects')
-    end, { desc = 'Prev function call end' })
-    vim.keymap.set(move_modes, '[O', function()
-      require('nvim-treesitter-textobjects.move').goto_previous_end('@loop.outer', 'textobjects')
-    end, { desc = 'Prev loop end' })
+    local function move(keys, method, query, query_group, description)
+      vim.keymap.set(move_modes, keys, function()
+        require('nvim-treesitter-textobjects.move')[method](query, query_group)
+      end, { desc = description })
+    end
+    for _, object in ipairs {
+      { letter = 'f', query = '@call.outer', name = 'function call' },
+      { letter = 'm', query = '@function.outer', name = 'function definition' },
+      { letter = 'c', query = '@class.outer', name = 'class' },
+      { letter = 'i', query = '@conditional.outer', name = 'conditional' },
+      { letter = 'l', query = '@loop.outer', name = 'loop' },
+    } do
+      local start, finish = object.letter, object.letter:upper()
+      move(']g' .. start, 'goto_next_start', object.query, 'textobjects', 'Next ' .. object.name .. ' start')
+      move('[g' .. start, 'goto_previous_start', object.query, 'textobjects', 'Previous ' .. object.name .. ' start')
+      move(']g' .. finish, 'goto_next_end', object.query, 'textobjects', 'Next ' .. object.name .. ' end')
+      move('[g' .. finish, 'goto_previous_end', object.query, 'textobjects', 'Previous ' .. object.name .. ' end')
+    end
+    move(']gs', 'goto_next_start', '@local.scope', 'locals', 'Next scope')
+    move('[gs', 'goto_previous_start', '@local.scope', 'locals', 'Previous scope')
   end,
 }

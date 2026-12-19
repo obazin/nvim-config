@@ -20,6 +20,8 @@ return {
     spec = {
       { '<leader>s', group = '[S]earch' },
       { '<leader>sx', group = 'Swap syntax objects' },
+      { ']g', group = 'Next syntax object', mode = { 'n', 'x', 'o' } },
+      { '[g', group = 'Previous syntax object', mode = { 'n', 'x', 'o' } },
       { '<leader>u', group = '[U]I' },
     },
   },

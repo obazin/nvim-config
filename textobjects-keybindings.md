@@ -37,17 +37,20 @@ Example: `daf` deletes a function call, `cim` changes the body of a function, `v
 
 ## Move
 
-Navigate between code elements using `]` (next) and `[` (previous). Lowercase = jump to start, uppercase = jump to end. All movements are added to the jumplist (`<C-o>` to go back).
+Press `]g` (next) or `[g` (previous), then the same letter as the selection: `f` function call, `m` function definition, `c` class, `i` conditional, `l` loop. A lowercase letter jumps to the start, an uppercase one to the end. They work in Normal, Visual and Operator-pending modes, and every jump is added to the jumplist (`<C-o>` to go back).
 
-| Next start | Prev start | Next end | Prev end | Object              |
-|------------|------------|----------|----------|---------------------|
-|            |            | `]F`     | `[F`     | Function call       |
-| `]o`       | `[o`       | `]O`     | `[O`     | Loop                |
-| `]x`       | `[x`       |          |          | Scope               |
+| Next start | Prev start | Next end | Prev end | Object              | Selection |
+|------------|------------|----------|----------|---------------------|-----------|
+| `]gf`      | `[gf`      | `]gF`    | `[gF`    | Function call       | `af` `if` |
+| `]gm`      | `[gm`      | `]gM`    | `[gM`    | Function definition | `am` `im` |
+| `]gc`      | `[gc`      | `]gC`    | `[gC`    | Class               | `ac` `ic` |
+| `]gi`      | `[gi`      | `]gI`    | `[gI`    | Conditional         | `ai` `ii` |
+| `]gl`      | `[gl`      | `]gL`    | `[gL`    | Loop                | `al` `il` |
+| `]gs`      | `[gs`      |          |          | Scope               |           |
 
-Example: `]o` jumps to the next loop, `[x` jumps back to the previous scope.
+Example: `]gm` jumps to the next function definition, `[gi` jumps back to the previous if-block, `y]gl` copies up to the next loop. With an operator, the motion includes the first character of the target.
 
-Only bracket keys Neovim leaves free are mapped, until the Tree-sitter keys are remapped. The method, class, conditional and fold motions, and the start of function calls, are unmapped for now, so Neovim's own keys keep their meaning:
+Folds use Neovim's own `zj` (start of the next fold) and `zk` (end of the previous fold). Every other bracket key keeps Neovim's meaning:
 
 | Keys | Neovim's meaning |
 |---|---|

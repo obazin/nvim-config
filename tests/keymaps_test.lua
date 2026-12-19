@@ -85,19 +85,62 @@ for _, case in ipairs {
   T.eq(case.expected, vim.fn.getreg '"')
 end
 
--- Tree-sitter motions on keys Neovim leaves free.
-for keys, description in pairs {
-  [']o'] = 'Next loop start',
-  ['[o'] = 'Prev loop start',
-  [']O'] = 'Next loop end',
-  ['[O'] = 'Prev loop end',
-  [']x'] = 'Next scope',
-  ['[x'] = 'Prev scope',
+-- Tree-sitter motions: ]g / [g, then the selection's letter; uppercase for the end.
+for letter, name in pairs {
+  f = 'function call',
+  m = 'function definition',
+  c = 'class',
+  i = 'conditional',
+  l = 'loop',
 } do
   for _, mode in ipairs { 'n', 'x', 'o' } do
-    T.eq(description, vim.fn.maparg(keys, mode, false, true).desc)
+    T.eq('Next ' .. name .. ' start', vim.fn.maparg(']g' .. letter, mode, false, true).desc)
+    T.eq('Previous ' .. name .. ' start', vim.fn.maparg('[g' .. letter, mode, false, true).desc)
+    T.eq('Next ' .. name .. ' end', vim.fn.maparg(']g' .. letter:upper(), mode, false, true).desc)
+    T.eq('Previous ' .. name .. ' end', vim.fn.maparg('[g' .. letter:upper(), mode, false, true).desc)
   end
 end
+for _, mode in ipairs { 'n', 'x', 'o' } do
+  T.eq('Next scope', vim.fn.maparg(']gs', mode, false, true).desc)
+  T.eq('Previous scope', vim.fn.maparg('[gs', mode, false, true).desc)
+  -- The temporary keys from before the remap are gone.
+  for _, keys in ipairs { ']o', '[o', ']O', '[O', ']F', '[F', ']x', '[x', ']z' } do
+    T.eq('', vim.fn.maparg(keys, mode))
+  end
+end
+vim.api.nvim_buf_set_lines(0, 0, -1, false, {
+  '-- header',
+  'local function first()',
+  '  if ready then',
+  '    call(value)',
+  '  end',
+  'end',
+  'for index = 1, 3 do',
+  '  print(index)',
+  'end',
+})
+vim.treesitter.start(0, 'lua')
+for _, case in ipairs {
+  { from = 1, keys = ']gm', line = 2 },
+  { from = 1, keys = ']gi', line = 3 },
+  { from = 1, keys = ']gf', line = 4 },
+  { from = 1, keys = ']gl', line = 7 },
+  { from = 1, keys = ']gM', line = 6 },
+  { from = 9, keys = '[gm', line = 2 },
+  { from = 9, keys = '[gI', line = 5 },
+} do
+  vim.api.nvim_win_set_cursor(0, { case.from, 0 })
+  vim.api.nvim_feedkeys(case.keys, 'xt', false)
+  T.eq(case.line, vim.api.nvim_win_get_cursor(0)[1])
+end
+-- With an operator and in Visual mode, the motion reaches the next loop.
+vim.api.nvim_win_set_cursor(0, { 6, 0 })
+vim.fn.setreg('"', '')
+vim.api.nvim_feedkeys('y]gl', 'xt', false)
+T.eq('end\n', vim.fn.getreg('"'):sub(1, 4))
+vim.api.nvim_feedkeys('v]gl', 'xt', false)
+T.eq(7, vim.fn.line '.')
+vim.api.nvim_feedkeys(vim.keycode '<Esc>', 'xt', false)
 
 -- Built-in ]c and [c move between diff changes.
 vim.cmd.tabnew()
