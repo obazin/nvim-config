@@ -1,9 +1,4 @@
---[[
---
--- This file is not required for your own configuration,
--- but helps people determine if their system is setup correctly.
---
---]]
+-- `:checkhealth plugins`: Neovim version and the tools this configuration expects.
 
 local check_version = function()
   local verstr = string.format('%s.%s.%s', vim.version().major, vim.version().minor, vim.version().patch)
@@ -30,7 +25,7 @@ end
 
 return {
   check = function()
-    vim.health.start 'kickstart.nvim'
+    vim.health.start 'Neovim configuration'
 
     vim.health.info [[NOTE: Not every warning is a 'must-fix' in `:checkhealth`
 
@@ -39,8 +34,7 @@ return {
     `nix develop` shells on $PATH. A tool only works inside a project whose
     dev shell exposes it; missing ones are expected outside such projects.]]
 
-    local uv = vim.uv or vim.loop
-    vim.health.info('System Information: ' .. vim.inspect(uv.os_uname()))
+    vim.health.info('System Information: ' .. vim.inspect(vim.uv.os_uname()))
 
     check_version()
     check_external_reqs()

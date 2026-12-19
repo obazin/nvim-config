@@ -7,7 +7,7 @@
 -- vim-tmux-navigator only provides the commands. Without it, vim-tmux-navigator maps
 -- the keys itself as before.
 local herdr_navigation = vim.fn.expand '~/.config/herdr/nix-plugins/vim-herdr-navigation/editor/nvim.lua'
-local herdr_navigation_installed = (vim.uv or vim.loop).fs_stat(herdr_navigation) ~= nil
+local herdr_navigation_installed = vim.uv.fs_stat(herdr_navigation) ~= nil
 
 return {
   'christoomey/vim-tmux-navigator',

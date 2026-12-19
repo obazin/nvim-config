@@ -8,8 +8,12 @@ local ok, err = pcall(dofile, 'init.lua')
 T.eq(false, ok)
 assert(err:find('requires Neovim 0.13', 1, true))
 local errors = {}
-for _, method in ipairs { 'start', 'info', 'ok', 'warn' } do
+for _, method in ipairs { 'info', 'ok', 'warn' } do
   vim.health[method] = function() end
+end
+local sections = {}
+vim.health.start = function(name)
+  table.insert(sections, name)
 end
 vim.health.error = function(message)
   table.insert(errors, message)
@@ -21,3 +25,4 @@ vim.fn.has = has
 errors = {}
 require('plugins.health').check()
 T.eq({}, errors)
+T.eq({ 'Neovim configuration', 'Neovim configuration' }, sections)
